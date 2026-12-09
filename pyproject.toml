@@ -1,0 +1,102 @@
+[project]
+name = "eventsync"
+version = "0.1.0"
+description = "Background sync of website event listings into Google Calendar."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-api-python-client>=2.150",
+    "google-auth>=2.35",
+    "google-auth-httplib2>=0.2",
+    "google-auth-oauthlib>=1.2",
+    "httplib2>=0.22",
+    "httpx>=0.27",
+    "platformdirs>=4.3",
+    "pydantic>=2.9",
+    "tomlkit>=0.13",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# The desktop app. The command-line program and the background agent do not need it.
+gui = [
+    "PySide6-Essentials>=6.10",
+    "pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'",
+]
+
+[project.scripts]
+eventsync = "eventsync.cli:app"
+
+# Adding a source type: implement a plugin and add one line here.
+[project.entry-points."eventsync.sources"]
+livewhale = "eventsync.sources.livewhale.plugin:PLUGIN"
+
+[dependency-groups]
+dev = [
+    "eventsync[gui]",
+    "hypothesis>=2.0",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-qt>=4.4",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eventsync"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -m 'not live and not native'"
+markers = [
+    "live: contacts real external services; run explicitly with -m live",
+    "native: uses the real macOS windowing system; run explicitly with -m native",
+]
+qt_api = "pyside6"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["eventsync"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "\\.\\.\\.$", "raise NotImplementedError"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["AppKit.*", "Foundation.*", "objc.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["googleapiclient.*", "google_auth_oauthlib.*", "google_auth_httplib2.*", "google.*", "httplib2.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF", "S", "DTZ", "T20", "PL", "RET", "TID"]
+ignore = ["PLR0913", "PLR0917", "PLR0911", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915", "DTZ001"]
+"src/eventsync/cli.py" = ["PLR0915"]
+"src/eventsync/gui/**" = ["PLR0915"]  # Building a window is long, and not complicated.
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
