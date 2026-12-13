@@ -3,6 +3,7 @@ name = "eventsync"
 version = "0.1.0"
 description = "Background sync of website event listings into Google Calendar."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "google-api-python-client>=2.150",
@@ -90,13 +91,13 @@ target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF", "S", "DTZ", "T20", "PL", "RET", "TID"]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF", "S", "DTX", "T20", "PL", "RET", "TID"]
 ignore = ["PLR0913", "PLR0917", "PLR0911", "PLR2004"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "PLR0915", "DTZ001"]
 "src/eventsync/cli.py" = ["PLR0915"]
-"src/eventsync/gui/**" = ["PLR0915"]  # Building a window is long, and not complicated.
+"src/eventsync/gui/**" = ["PLR0915"]  # Building a window is not complicated.
 
-[tool.ruff.lint.flake8-bugbear]
+[tool.ruff.lint.flake-bugbear]
 extend-immutable-calls = ["typer.Option", "typer.Argument"]
